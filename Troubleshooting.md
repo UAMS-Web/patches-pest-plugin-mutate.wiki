@@ -1,4 +1,4 @@
-Written against v1.6.2.
+Written against v1.6.3.
 
 *   [A patch does not apply](#a-patch-does-not-apply)
 *   [The patches are not picked up from the package](#the-patches-are-not-picked-up-from-the-package)
@@ -27,7 +27,7 @@ Written against v1.6.2.
 
 **Cause:** patch paths start `vendor/uams-web/patches-pest-plugin-mutate/patches/`, which assumes the default `vendor-dir`.
 
-**Fix:** none in this package. A consumer with another `vendor-dir` is not covered.
+**Fix:** list the patches in the consumer's root `patches.json`, every path starting with the consumer's own vendor directory, in the order [Patches](Patches) gives; an application that requires the package in `require` also sets `extra.composer-patches.ignore-dependency-patches` to `["uams-web/patches-pest-plugin-mutate"]`. See [Using the patches](Using-the-patches), then re-lock and re-patch.
 
 ## The check fails after a patch changes
 
@@ -36,3 +36,11 @@ Written against v1.6.2.
 **Cause:** a patch no longer applies on top of the patches listed before it, or the patched behavior no longer matches what a check under `tests/` asserts.
 
 **Fix:** re-cut the failing patch, and every patch listed after it, against the output of the earlier ones. For a behavior check, read which assertion failed; [Verifying the set](Verifying-the-set) says what each one expects.
+
+## Files with a `.tmp` name in `.temp/mutations`
+
+**Symptom:** `vendor/pestphp/pest-plugin-mutate/.temp/mutations` holds files named `<hash>.<12 characters>.tmp` beside the hash-named mutated sources.
+
+**Cause:** a mutation run was killed (a timeout, Ctrl-C) between writing a mutated source and renaming it into place. Every killed run leaves its own file, and nothing reads or removes them.
+
+**Fix:** none needed; the files are inert and safe to delete.
